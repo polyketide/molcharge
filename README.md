@@ -14,7 +14,7 @@ function of the molecule *and* the method.
 pip install git+https://github.com/polyketide/molcharge
 ```
 
-Requires Python ≥ 3.10. Dependencies: `dimorphite-dl==2.0.2` (pinned, see "Rule-table order" below) and RDKit.
+Requires Python ≥ 3.10. Dependencies: `dimorphite-dl==2.0.2` (pinned, see "Rule-table order" and "Dimorphite-DL 2.1.0" below) and RDKit.
 `matplotlib` is optional (PNG output; an SVG is always written):
 `pip install "molcharge[plot] @ git+https://github.com/polyketide/molcharge"`.
 
@@ -67,16 +67,17 @@ Three corrections are applied over calling Dimorphite-DL directly. Each is guard
 Measured with `molcharge-validate` against experimental data that is **not** redistributed here (fetch it yourself,
 point `MOLCHARGE_DATA_DIR` at it, and check each dataset's licence): the IUPAC Digitized pKa Dataset (Zheng & Lafontant-Joseph),
 high-confidence file, release v2.3e (doi:10.5281/zenodo.21533589; all releases doi:10.5281/zenodo.7236452; CC BY-NC 4.0,
-reproduced by permission of IUPAC; `molcharge-validate` reports which release it read, by MD5), and the SAMPL6 pKa challenge measurements. Nucleotide literature
+reproduced by permission of IUPAC; `molcharge-validate` reports which release it read, by MD5; the numbers below are identical on release v2.4,
+doi:10.5281/zenodo.22878440), and the SAMPL6 pKa challenge measurements. Nucleotide literature
 values ship in `reference_literature.json` with a note on what was checked: its one DOI resolves and agrees with
 Crossref, PubMed and the publisher page on title, journal, volume, pages and year; the Alberty pK is traced to
 Alberty & Goldberg, Biochemistry 31, 10610 (1992), at I = 0.25 M, and the
 ATP values at I = 0.1 M to Sigel et al., Inorg. Chem. 26, 2149 (1987); no value was re-checked against the full texts.
 
-`molcharge-validate` looks for these file names in `MOLCHARGE_DATA_DIR` (default `./data`) and silently drops a set
-whose files are absent, so rename after downloading and check the `Data:` line of the report:
+`molcharge-validate` looks for these file names in `MOLCHARGE_DATA_DIR` (default `./data`) and skips a set whose
+files are absent, so check the first lines of the report (`IUPAC release:` and `Data:`) for what was found:
 
-    iupac_high-confidence_v2_3.csv
+    iupac_high-confidence_v2_3.csv             # or ..._v2_4.csv: the highest-numbered one present is read
     sampl6_pKa_experimental_values.csv
     sampl6_molecule_ID_and_SMILES.norm.csv     # SAMPL6 molecule ID → SMILES table
 
@@ -94,6 +95,26 @@ The last row is a coverage panel added after correction (1) left every headline 
 contain no secondary or tertiary amines. On that panel the median |ΔZ(7.4)| is 0.704 without the correction and
 0.148 with it. The pKa read-off RMSE moves the other way, from 1.764 to 2.105. The duplicated terms happened to put
 a crossing nearer the true pKa, so read-off RMSE cannot detect double counting; |ΔZ| can.
+
+## Dimorphite-DL 2.1.0
+
+Dimorphite-DL 2.1.0 (October 2026) rewrote the rule table. This package stays on 2.0.2 for now; measured on
+2026-12-05 with the same RDKit (2026.3.3) and the same data (IUPAC v2.3e, SAMPL6):
+
+| | 2.0.2 (pinned) | 2.1.0 |
+|---|---|---|
+| `molcharge --selftest` | all gates pass | 3 gates fail: they encode 2.0.2 table values, or its one shared pKa for all aliphatic amines |
+| IUPAC curves, median \|ΔZ(7.4)\| | 0.133 | 0.065 |
+| coverage panel, median \|ΔZ(7.4)\| / pKa RMSE | 0.148 / 2.105 | 0.001 / 1.295 |
+| IUPAC + literature pKa RMSE | 1.627 | 1.705 |
+| SAMPL6 pKa RMSE / MAE | 1.274 / 0.994 | 2.446 / 1.606 (5 molecules worse, 2 better, of 24) |
+| nucleotide pKa RMSE | 0.177 | 0.248 |
+
+2.1.0 itself returns one record per amine N and does not truncate a 41-N chain, so corrections (1) and (2) above are
+no longer needed there; correction (3) still is (without it `CNP(=O)(O)OC` reads +0.85 on 2.1.0 as well). It also gives
+primary, secondary and tertiary alkylamines separate pKa values (10.55, 11.02, 10.28) and phenol 10.09, so the amine and
+phenol items under Limitations describe 2.0.2 only. The move is a trade (better charge curves, worse SAMPL6 read-off)
+and needs the three gates and this table redone, so it has not been made.
 
 ## Limitations
 

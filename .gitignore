@@ -6,3 +6,4 @@ dist/
 data/
 *.json.out
 .pytest_cache/
+.DS_Store

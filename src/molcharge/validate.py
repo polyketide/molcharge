@@ -3,9 +3,10 @@
 
 Reference sets (all measured, none predicted):
   A  IUPAC Digitized pKa Dataset, high-confidence file (Zheng & Lafontant-Joseph; all versions doi:10.5281/zenodo.7236452;
-     validated on v2.3e, doi:10.5281/zenodo.21533589; CC BY-NC 4.0, reproduced by permission of IUPAC; NOT
-     redistributed, kept OUTSIDE the repo under $MOLCHARGE_DATA_DIR; the version is identified by MD5 because v2.3–v2.3e all
-     ship the file as iupac_high-confidence_v2_3.csv) → per molecule the median macro pKa of each dissociation step at 20–30 °C, no
+     validated on v2.3e, doi:10.5281/zenodo.21533589, and with identical results on v2.4, doi:10.5281/zenodo.22878440;
+     CC BY-NC 4.0, reproduced by permission of IUPAC; NOT redistributed, kept OUTSIDE the repo under $MOLCHARGE_DATA_DIR; the
+     newest iupac_high-confidence_v*.csv found there is read, and the release is identified by MD5 because v2.3–v2.3e
+     all ship the file as iupac_high-confidence_v2_3.csv) → per molecule the median macro pKa of each dissociation step at 20–30 °C, no
      cosolvent, assessment Reliable/Approximate → the experimental net-charge curve by the sequential macro model
          f_k ∝ 10^(k·pH − Σ_{j≤k} pKa_j),   Z_ref(pH) = Σ_k f_k · (q_max − k),   q_max = number of pKaH steps
      (a titration curve IS the measurement of these constants; Z(pH) is the same data re-expressed).
@@ -34,7 +35,21 @@ HERE = Path(__file__).resolve().parent
 from . import charge as cvp  # noqa: E402
 
 DATA_DIR = os.environ.get("MOLCHARGE_DATA_DIR", "data")   # IUPAC + SAMPL6 files are NOT shipped (licences differ)
-IUPAC_CSV = os.path.join(DATA_DIR, "iupac_high-confidence_v2_3.csv")
+
+
+def find_iupac_csv(d: str) -> str:
+    """Path of the IUPAC high-confidence file in d. Zenodo names it after the minor release (..._v2_3.csv for
+    v2.3–v2.3e, ..._v2_4.csv for v2.4), so a fixed name silently drops the set for anyone who downloads the current
+    release. Take the highest-numbered iupac_high-confidence_v*.csv; with none present return the v2_3 name, so the
+    'file absent' messages still name a concrete path."""
+    import glob
+    found = glob.glob(os.path.join(d, "iupac_high-confidence_v*.csv"))
+    if not found:
+        return os.path.join(d, "iupac_high-confidence_v2_3.csv")
+    return max(found, key=lambda f: [int(x) for x in re.findall(r"\d+", os.path.basename(f))])
+
+
+IUPAC_CSV = find_iupac_csv(DATA_DIR)
 SAMPL6_DIR = DATA_DIR
 EXTRA_JSON = str(HERE / "reference_literature.json")
 GRID = [round(0.1 * i, 1) for i in range(141)]
@@ -69,7 +84,8 @@ PKA_TYPE = re.compile(r"^pKa(H?)(\d)$")
 # MD5 of iupac_high-confidence_*.csv inside each Zenodo release (checked 2026-10-05 against the downloaded zips).
 # The file NAME does not identify the release: v2.3, v2.3b, v2.3c, v2.3d and v2.3e all call it ..._v2_3.csv.
 # Licence per the Zenodo record: CC BY-NC 4.0, except v2.2b and v2.3, recorded there as CC BY-ND 4.0 (their own
-# README says CC BY-NC 4.0).
+# README says CC BY-NC 4.0). v2.4 added 2026-12-05 (zip matches its Zenodo checksum; its own README calls it v2.4a):
+# the validation output on v2.4 is identical to v2.3e, molecule for molecule.
 IUPAC_RELEASES = {
     "10a843194f76278c4d95e99308f70bca": ("v2.3", "10.5281/zenodo.15065945"),
     "0f4dafedbaac62c17a7adc0f96f452b8": ("v2.3b", "10.5281/zenodo.15375522"),
@@ -398,7 +414,10 @@ def run(engine: str, iupac_csv: str, sampl6_dir: str, extra_json: str | None) ->
 def markdown(report: dict) -> str:
     L = ["# charge_vs_ph — cross-validation against measured pKa", ""]
     rel = report["data"].get("iupac_release") or {}
-    L.append(f"IUPAC release: {rel.get('version')} (md5 {rel.get('md5')}, doi {rel.get('doi')}); CC BY-NC 4.0, reproduced by permission of IUPAC")
+    if rel.get("md5"):
+        L.append(f"IUPAC release: {rel.get('version')} (md5 {rel.get('md5')}, doi {rel.get('doi')}); CC BY-NC 4.0, reproduced by permission of IUPAC")
+    else:   # say it: an absent file used to show only as "rows loaded 0"
+        L.append("IUPAC file NOT FOUND (iupac_high-confidence_v*.csv in the data directory, or --iupac): the IUPAC sets below are empty")
     L.append(f"Data: IUPAC rows loaded {report['data']['n_iupac_loaded']} (usable {report['data']['n_iupac_ok']}), SAMPL6 molecules {report['data']['n_sampl6']}, "
              f"extra literature file: {'yes' if report['data']['extra_json'] else 'no'}")
     L.append("")
@@ -493,6 +512,13 @@ def selftest() -> int:
     gate("8 nearest-pKa pairing: deltas −0.5 / +0.6, RMSE 0.552", m["pairs"][0]["delta"] == -0.5 and m["pairs"][1]["delta"] == 0.6 and abs(m["rmse"] - 0.552) < 1e-3, str(m))
     # 10 an IUPAC file is identified by content, never by name
     import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        none = os.path.basename(find_iupac_csv(td))
+        for nm in ("iupac_high-confidence_v2_3.csv", "iupac_high-confidence_v2_4.csv", "iupac_high-confidence_v2_10.csv", "iupac_all_v9_9.csv"):
+            open(os.path.join(td, nm), "w").close()
+        newest = os.path.basename(find_iupac_csv(td))
+    gate("11 the newest iupac_high-confidence_v*.csv is found (v2_10 > v2_4 > v2_3, other files ignored); none → the v2_3 name",
+         newest == "iupac_high-confidence_v2_10.csv" and none == "iupac_high-confidence_v2_3.csv", f"{newest} / {none}")
     with tempfile.NamedTemporaryFile("w", suffix="_v2_3.csv", delete=False) as fh:
         fh.write("not the dataset\n")
     rel = iupac_release(fh.name); os.unlink(fh.name)
