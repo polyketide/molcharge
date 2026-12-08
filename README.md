@@ -10,6 +10,21 @@ ionisable groups, each with a mean pKa and its standard deviation) combined as a
 sum. Every result names the engine, its version and the SHA-256 of the rule table, because a predicted pKa is a
 function of the molecule *and* the method.
 
+## Quick Demo (Input → Command → Output)
+
+| Step | Clickable sample file(s) | Format & contents |
+| :--- | :--- | :--- |
+| **Input** | [`examples/demo/substrates.smi`](examples/demo/substrates.smi) | Tab-separated canonical SMILES (`L-histidine`, `salicylic_acid`, `pyridoxal`) |
+| **Runner** | [`examples/demo/run_demo.sh`](examples/demo/run_demo.sh) | One-command reproducible CLI script |
+| **Output** | [`examples/demo/histidine_pH.json`](examples/demo/histidine_pH.json) · [`histidine_pH.csv`](examples/demo/histidine_pH.csv) · [`histidine_pH.svg`](examples/demo/histidine_pH.svg) · [`histidine_props.json`](examples/demo/histidine_props.json) | Ionisable site table, `pI`, `Z(pH)` curve + ±σ band, RDKit descriptors & rule-table SHA-256 |
+
+```bash
+molcharge --smiles "N[C@@H](Cc1c[nH]cn1)C(=O)O" --at 6.0,7.4,8.5 --out examples/demo/histidine_pH
+molcharge-props --smiles "N[C@@H](Cc1c[nH]cn1)C(=O)O" --with-charge --ph 7.4 --json --out examples/demo/histidine_props
+```
+
+![molcharge CLI terminal run screenshot](examples/demo/terminal_demo.png)
+
 ## Install
 
 ```bash

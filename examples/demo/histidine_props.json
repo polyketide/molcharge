@@ -1,0 +1,59 @@
+{
+ "ok": true,
+ "valid": true,
+ "tool": "mol_properties",
+ "tool_version": "1.0.0",
+ "input": "N[C@@H](Cc1c[nH]cn1)C(=O)O",
+ "identity": {
+  "canonical_smiles": "N[C@@H](Cc1c[nH]cn1)C(=O)O",
+  "formula": "C6H9N3O2",
+  "mol_weight": 155.16,
+  "exact_mass": 155.0695,
+  "n_heavy_atoms": 11,
+  "formal_charge": 0,
+  "inchikey": "HNDVDQJCIGZPNO-YFKPBYRVSA-N",
+  "inchikey_skeleton": "HNDVDQJCIGZPNO",
+  "n_stereocentres_undefined": 0
+ },
+ "descriptors": {
+  "logP_crippen": -0.636,
+  "molar_refractivity_crippen": 37.903,
+  "tpsa_ertl": 92.0,
+  "h_bond_donors": 3,
+  "h_bond_acceptors": 3,
+  "rotatable_bonds": 3,
+  "rings": 1,
+  "aromatic_rings": 1,
+  "fraction_csp3": 0.333,
+  "heavy_atoms": 11,
+  "qed_bickerton": 0.541
+ },
+ "druglikeness": {
+  "lipinski_ro5_violations": 0,
+  "lipinski_ro5_detail": null,
+  "veber_violations": 0,
+  "veber_detail": null,
+  "note": "violation COUNTS only — Ro5/Veber are heuristics for oral drug-likeness, NOT a pass/fail gate; natural-product substrates routinely and legitimately violate them"
+ },
+ "methods": {
+  "logP": "Crippen (Wildman-Crippen 1999)",
+  "MR": "Crippen",
+  "TPSA": "Ertl 2000",
+  "HBD/HBA/rotatable": "RDKit Lipinski definitions",
+  "QED": "Bickerton 2012",
+  "formal_charge": "from the SMILES as written (NOT the charge at any pH — see charge block)"
+ },
+ "note": "computed descriptors (each a function of molecule+method). For the actual charge in solution use the molcharge charge block — formal_charge above is only the drawn state.",
+ "charge": {
+  "engine": "dimorphite (rule table, ±σ)",
+  "version": "2.1.0",
+  "pI": 6.283,
+  "q0_permanent": 0,
+  "Z_at_ph": {
+   "7.4": -0.147344
+  },
+  "n_acid_sites": 2,
+  "n_base_sites": 2,
+  "note": "rule-table engine — coarse; for phosphoramidates, nucleotides and unusual scaffolds check the ionisable-group list by hand (see the README limitations)"
+ }
+}
